@@ -13,10 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     name: Ubuntu
     steps:
-
     - uses: actions/checkout@v7
-      # with:
-      #   repository: "bfut/fcecodec"
 
     - name: Get the version
       run: |
@@ -34,7 +31,7 @@ jobs:
         git clone https://github.com/bfut/PyScripts utils/bfut_PyScripts
         rm -rf utils/bfut_PyScripts/.git
 
-        7z a -tzip "${{ env.DEST }}${{ env.version }}_scripts.zip" \
+        7z a -tzip -mx=9 "${{ env.DEST }}${{ env.version }}_scripts.zip" \
         utils/bfut_PyScripts/* \
         scripts/* \
         tests/fce/Snowman_car.fce \
@@ -44,14 +41,10 @@ jobs:
 
         ls -lg
 
-        # Uploading zip artifact to Github Actions creates a nested zip at this time. Hence...
-        # Extract archive to folder, subsequently upload folder as artifact
-        7z x -y "${{ env.DEST }}${{ env.version }}_scripts.zip" -o"${{ env.DEST }}${{ env.version }}_scripts"
-
     - name: Store archive (fcecodec_scripts)
       uses: actions/upload-artifact@v7
       with:
-        name: "${{ env.DEST }}${{ env.version }}_scripts"
-        path: "${{ env.DEST }}${{ env.version }}_scripts"
-        compression-level: 9
+        path: "${{ env.DEST }}${{ env.version }}_scripts.zip"
+        archive: false  # upload the zip as is; the artifact is named after the file
+        if-no-files-found: error
         retention-days: 7
