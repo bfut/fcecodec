@@ -3,14 +3,13 @@ This file describes installation and usage of `fcecodec` as Python extension
 module.
 
 ## Installation
-Requires Python 3.10+
+Requires Python 3.9+ / 3.14t+
 
 ```sh
 python -m pip install --upgrade fcecodec
 ```
 
-Though `numpy` is not required, it is recommended.
-
+`numpy` is not required, but recommended:
 ```sh
 python -m pip install --upgrade numpy
 ```
@@ -258,5 +257,5 @@ FUNCTIONS
         Returns 1 for valid FCE data, 0 otherwise.
 
 VERSION
-    1.15
+    1.16
 ```

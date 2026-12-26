@@ -31,16 +31,8 @@
 
 namespace py = pybind11;
 
-// https://github.com/pybind/python_example/issues/12
-// https://github.com/pybind/python_example/blob/master/src/main.cpp
 #define STRINGIFY(x) #x
 #define MACRO_STRINGIFY(x) STRINGIFY(x)
-
-#ifdef PYMEM_MALLOC
-#define malloc PyMem_Malloc
-#define realloc PyMem_Realloc
-#define free PyMem_Free
-#endif
 
 #define SCL_PY_PRINTF
 #include "../src/SCL/sclpython.h"

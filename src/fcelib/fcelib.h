@@ -38,7 +38,7 @@
 #ifndef FCELIB_H_
 #define FCELIB_H_
 
-#define FCECVERS "1.15"
+#define FCECVERS "1.16"
 
 #ifndef SCL_DEBUG
 #define SCL_DEBUG 0  /* 0: default, 1: dev console output, additional checks */
@@ -52,9 +52,6 @@
 static void SCL_printf(const char *format, ...) { (void)format; }
 #define SCL_assert(x)
 #endif
-
-#include <stdio.h>
-#include <string.h>
 
 #if defined(SCL_DEBUG) && SCL_DEBUG > 0
 #include "./fcelib_diagnostics.h"
