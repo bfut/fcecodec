@@ -18,8 +18,8 @@
 """
     bfut_mywrappers.py - wrapping i/o functions etc.
 """
-
 import pathlib
+from typing import Optional, Union  # backport for Python < 3.10
 
 import fcecodec as fc
 import numpy as np
@@ -105,7 +105,8 @@ def GetPartGlobalOrderVidxs(mesh, pid):
         part_vidxs[i] = map_verts[part_vidxs[i]]
     return part_vidxs
 
-def FilterTexpageTriags(mesh, drop_texpages: int | list | None = None, select_texpages: int | list | None = None):
+def FilterTexpageTriags(mesh, drop_texpages: Optional[Union[int, list]] = None, select_texpages: Optional[Union[int, list]] = None):  # Python < 3.10
+# def FilterTexpageTriags(mesh, drop_texpages: int | list | None = None, select_texpages: int | list | None = None):  # Python >= 3.10
     # Delete triangles with texpage in drop_texpages
     if drop_texpages is not None and select_texpages is None:
         if not isinstance(drop_texpages, list):
@@ -143,14 +144,16 @@ def DeleteEmptyParts(mesh):
             mesh.OpDeletePart(pid)
     return mesh
 
-def GetVertsAtIdx(v_arr, vidx: int | list | np.ndarray) -> np.ndarray:
+def GetVertsAtIdx(v_arr, vidx: Union[int, list, np.ndarray]) -> np.ndarray:  # Python < 3.10
+# def GetVertsAtIdx(v_arr, vidx: int | list | np.ndarray) -> np.ndarray:  # Python >= 3.10
     vidx = np.array(vidx)
     v_arr = v_arr.reshape(-1, 3)
     if np.max(vidx) >= v_arr.shape[0]:
         raise IndexError(f"vertex index {np.max(vidx)} is out of bounds for {v_arr.shape[0]} vertices")
     return v_arr[vidx].ravel()
 
-def SetVertsAtIdx(v_arr, values, vidx: int | list | np.ndarray, ) -> np.ndarray:
+def SetVertsAtIdx(v_arr, values, vidx: Union[int, list, np.ndarray]) -> np.ndarray:  # Python < 3.10
+# def SetVertsAtIdx(v_arr, values, vidx: int | list | np.ndarray, ) -> np.ndarray:  # Python >= 3.10
     vidx = np.array(vidx)
     v_arr = v_arr.reshape(-1, 3)
     if np.max(vidx) >= v_arr.shape[0]:

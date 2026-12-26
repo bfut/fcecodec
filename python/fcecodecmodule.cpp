@@ -31,8 +31,6 @@
 
 namespace py = pybind11;
 
-// https://github.com/pybind/python_example/issues/12
-// https://github.com/pybind/python_example/blob/master/src/main.cpp
 #define STRINGIFY(x) #x
 #define MACRO_STRINGIFY(x) STRINGIFY(x)
 
