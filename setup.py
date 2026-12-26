@@ -26,7 +26,6 @@ import setuptools
 import sys
 import sysconfig
 
-# Available at setup time due to pyproject.toml
 from pybind11.setup_helpers import Pybind11Extension, build_ext
 
 if os.environ.get("SCL_DEBUG") is not None:
@@ -43,23 +42,22 @@ print(f"VERSION_INFO={__version__}")
 
 long_description = (script_path / "./python/README.md").read_text(encoding="utf-8")
 
-if sys.version_info.minor < 13 or sysconfig.get_config_var("Py_GIL_DISABLED") != 1 or sys._is_gil_enabled() == True:
-    os.environ["PYMEM_MALLOC"] = ""
-
-if sys.version_info.minor >= 13:
-    if sysconfig.get_config_var("Py_GIL_DISABLED") == 1 and sys._is_gil_enabled() == False:
-        print(f'sysconfig.get_config_var("Py_GIL_DISABLED") = {sysconfig.get_config_var("Py_GIL_DISABLED")}')
-        print(f'sys._is_gil_enabled() = {sys._is_gil_enabled()}')
+if sys.version_info.minor >= 14:
+    is_free_threaded = bool(sysconfig.get_config_var("Py_GIL_DISABLED") and sys._is_gil_enabled() == False)
+else:
+    is_free_threaded = False
+if is_free_threaded:
+    print(f'sysconfig.get_config_var("Py_GIL_DISABLED") = {sysconfig.get_config_var("Py_GIL_DISABLED")}')
+    print(f'sys._is_gil_enabled() = {sys._is_gil_enabled()}')
 
 extra_compile_args = []
-if "PYMEM_MALLOC" in os.environ:
-    print(f'PYMEM_MALLOC={os.environ["PYMEM_MALLOC"]}')
-    extra_compile_args += [ "-DPYMEM_MALLOC" ]
 if "FCELIB_PYTHON_DEBUG" in os.environ:
     print(f'FCELIB_PYTHON_DEBUG={os.environ["FCELIB_PYTHON_DEBUG"]}')
     extra_compile_args += [ "-FCELIB_PYTHON_DEBUG" ]
 if platform.system().lower() == "windows":
     extra_compile_args += [
+        ("/W4"),  # warning level 4
+
         ("/D_CRT_NONSTDC_NO_WARNINGS"),
         ("/wd4267"),  # prevents warnings on conversion from size_t to int
         ("/wd4996"),  # prevents warnings on fopen() and other POSIX functions
@@ -71,14 +69,19 @@ else:
         # ("-g"),
         # ("-Og"),
         # ("-O0"),
-        ("-O2"),
+        # ("-O2"),
         # ("-pedantic-errors"),
         ("-pedantic"),
 
         ("-fvisibility=hidden"),  # sets the default symbol visibility to hidden
         ("-Wformat-security"),
         ("-Wdeprecated-declarations"),
+        ("-Wstrict-aliasing"),
     ]
+
+    # set compiler through environment variables "CC" and "CXX", e.g., CC=gcc|g++|clang|clang++
+    print(f"""platform.python_compiler(): {platform.python_compiler()}""")
+    print(f"""CC={os.environ.get("CC")}""")
 
     if "gcc" in platform.python_compiler().lower():
         extra_compile_args += [
@@ -113,11 +116,24 @@ else:
         ]
     elif "clang" in platform.python_compiler().lower():
         extra_compile_args += [
+            # ("-fsanitize=address"), ("-fno-omit-frame-pointer"),
+
             # ("-Weverything"),
             ("-Wno-braced-scalar-init"),
             ("-Wno-deprecated-declarations"),
             # ("-Wno-newline-eof"),
         ]
+
+define_macros = [
+    # https://github.com/pybind/python_example/issues/12
+    # https://github.com/pybind/python_example/blob/master/src/main.cpp
+    ("VERSION_INFO", __version__),
+]
+if not is_free_threaded:
+    define_macros += [("Py_LIMITED_API", "0x03090000")]
+print(f'SCL_DEBUG={os.environ.get("SCL_DEBUG", "")}')
+if "SCL_DEBUG" in os.environ:
+    define_macros += [("SCL_DEBUG", os.environ.get("SCL_DEBUG"))]
 
 # The main interface is through Pybind11Extension.
 # * You can add cxx_std=11/14/17, and then build_ext can be removed.
@@ -133,14 +149,10 @@ ext_modules = [
         "fcecodec",
         sorted(["python/fcecodecmodule.cpp"]),
         # Example: passing in the version to the compiled code
-        define_macros=[
-            # https://github.com/pybind/python_example/issues/12
-            # https://github.com/pybind/python_example/blob/master/src/main.cpp
-            ("VERSION_INFO", __version__),
-            ("SCL_DEBUG", os.environ.get("SCL_DEBUG", 0)),  # 0 if key not set
-        ],
-        extra_compile_args=extra_compile_args
-    ),
+        define_macros=define_macros,
+        extra_compile_args=extra_compile_args,
+        py_limited_api=not is_free_threaded
+    )
 ]
 
 setuptools.setup(
@@ -148,15 +160,15 @@ setuptools.setup(
     version=__version__,
     author="Benjamin Futasz",
     url="https://github.com/bfut/fcecodec",
-    license="GPLv2+",
+    license="GPLv3+",
     description="FCE decoder/encoder",
     long_description=long_description,
     long_description_content_type="text/markdown",
     ext_modules=ext_modules,
+    python_requires=">=3.09",
     # extras_require={"test": "pytest"},
     # # Currently, build_ext only provides an optional "highest supported C++
     # # level" feature, but in the future it may provide more features.
     cmdclass={"build_ext": build_ext},
     zip_safe=False,
-    python_requires=">=3.10",
 )
